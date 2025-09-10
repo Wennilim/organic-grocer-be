@@ -16,6 +16,7 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'http://localhost:5173', // 本地开发 React
+      'http://localhost:5174',
       'https://nova-panel.netlify.app', // 线上部署的前端
     ],
     credentials: true,
