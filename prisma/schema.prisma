@@ -40,6 +40,7 @@ model User {
   cart            Cart?
   favorites       Favorite[]
   orders          Order[]
+  membership      Membership?
 }
 
 model Cart {
@@ -89,4 +90,54 @@ model OrderItem {
   price    Decimal @db.Decimal(10, 2)
   fruit    Fruit   @relation(fields: [fruitId], references: [id])
   order    Order   @relation(fields: [orderId], references: [id])
+}
+
+//////////////////////////
+// Membership-related
+//////////////////////////
+
+/// 定义可配置的等级（比如：一级、二级、三级）
+model MembershipLevel {
+  id              Int           @id @default(autoincrement())
+  name            String        @unique            // e.g. "Basic", "Silver", "Gold"
+  rank            Int           @unique            // 1,2,3...
+  discountPercent Int           @default(0)        // 全局等级折扣（整数，0-100）
+  pointsThreshold Int?                             // 升级所需积分（可选）
+  createdAt       DateTime      @default(now())
+
+  memberships     Membership[]
+
+  @@map("membership_levels")
+}
+
+/// 每个用户的会员记录（one-to-one）
+model Membership {
+  id                      Int                 @id @default(autoincrement())
+  userId                  Int                 @unique
+  joinedAt                DateTime            @default(now())
+  isActive                Boolean             @default(true)
+  points                  Int                 @default(0)      // 当前可用积分
+  levelId                 Int
+  lastBirthdayRewardYear  Int?                                 // 记录哪一年已经用过生日奖励，避免重复
+  // 可根据需求再加：expiryDate, renewals, paymentPlan 等
+
+  user                    User                @relation(fields: [userId], references: [id])
+  level                   MembershipLevel     @relation(fields: [levelId], references: [id])
+  pointsTransactions      PointsTransaction[]
+
+  @@map("memberships")
+}
+
+/// 积分流水（正为入账，负为支出），用于审计与回溯
+model PointsTransaction {
+  id            Int       @id @default(autoincrement())
+  membershipId  Int
+  amount        Int       // 积分数量（可为负）
+  reason        String?   // "purchase", "redeem", "admin_adjust", "birthday_bonus" 等
+  meta          Json?     // 可存 orderId、notes 等
+  createdAt     DateTime  @default(now())
+
+  membership    Membership @relation(fields: [membershipId], references: [id])
+
+  @@map("points_transactions")
 }
