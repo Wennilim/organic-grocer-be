@@ -36,6 +36,7 @@ model User {
   gender          String?
   phoneNumber     String?
   shippingAddress String?
+  state           String?
   avatarUrl       String?
   cart            Cart?
   favorites       Favorite[]

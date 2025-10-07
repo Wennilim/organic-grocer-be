@@ -49,6 +49,7 @@ export class AuthService {
         gender: dto.gender,
         birthday: dto.birthday,
         shippingAddress: dto.shippingAddress,
+        state: dto.state,
         phoneNumber: dto.phoneNumber,
         role: dto.role ?? 'user',
       },
